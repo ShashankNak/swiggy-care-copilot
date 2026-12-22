@@ -1,0 +1,33 @@
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+
+# IDE & OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Secrets
+.env
+*.pem
+*.key
+
+# Local planning & reference notes (keep public repo clean)
+Documentation/
+AGENTS.md
+agents.md
+rules.md
+problem-statement.md
+Product Requirement Document.md
+Techstack Requirement Document.md
+Introduction to Capstone Project Transcript.md
+Doubt Solving Session Transcript.md
+.ipynb_checkpoints/
