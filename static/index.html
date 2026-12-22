@@ -1,0 +1,981 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Swiggy Care Copilot</title>
+  <style>
+    :root {
+      --orange: #FF5200;
+      --orange-dark: #E04800;
+      --orange-soft: #FFEDE3;
+      --orange-tint: #FDF5EE;
+      --ink: #282C3F;
+      --muted: #686B78;
+      --subtle: #93959F;
+      --border: #E9E9EB;
+      --bg: #F6F7F9;
+      --card: #FFFFFF;
+      --green: #1B9A59;
+      --green-soft: #E8F7EF;
+      --red: #D9382E;
+      --red-soft: #FDECEA;
+      --amber: #C97A00;
+      --amber-soft: #FFF5E1;
+      --radius: 12px;
+      --radius-sm: 8px;
+      --shadow: 0 2px 12px rgba(40, 44, 63, 0.06);
+      --shadow-hover: 0 6px 20px rgba(40, 44, 63, 0.10);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.45;
+      font-size: 14px;
+    }
+
+    /* Header */
+    .topbar {
+      background: var(--orange);
+      color: #fff;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      box-shadow: 0 2px 10px rgba(255, 82, 0, 0.25);
+    }
+    .topbar-inner {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand img {
+      height: 30px;
+      width: auto;
+      display: block;
+    }
+    .brand-divider {
+      width: 1px;
+      height: 22px;
+      background: rgba(255, 255, 255, 0.45);
+    }
+    .brand-sub {
+      font-weight: 700;
+      font-size: 15px;
+      letter-spacing: -0.01em;
+    }
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.18);
+      color: #fff;
+      text-decoration: none;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+    }
+    .pill:hover { background: rgba(255, 255, 255, 0.28); }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #A3F7BF;
+      display: inline-block;
+    }
+    .dot.err { background: #FFCECB; }
+
+    /* Container & Tabs */
+    .container {
+      max-width: 1220px;
+      margin: 20px auto 40px;
+      padding: 0 20px;
+    }
+    .hero-strip {
+      background: linear-gradient(120deg, var(--orange-tint) 0%, #FFFFFF 70%);
+      border: 1px solid #FFD8C2;
+      border-radius: var(--radius);
+      padding: 18px 22px;
+      margin-bottom: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .hero-strip h1 {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+    .hero-strip p {
+      color: var(--muted);
+      font-size: 13px;
+      margin-top: 3px;
+    }
+    .hero-badge {
+      background: var(--orange-soft);
+      color: var(--orange-dark);
+      font-weight: 700;
+      font-size: 12px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 18px;
+      overflow-x: auto;
+    }
+    .tab-btn {
+      background: transparent;
+      border: none;
+      border-bottom: 3px solid transparent;
+      padding: 10px 16px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+    .tab-btn:hover { color: var(--ink); }
+    .tab-btn.active {
+      color: var(--orange);
+      border-bottom-color: var(--orange);
+    }
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    /* Cards & Grids */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+    .card h2 {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 4px;
+      letter-spacing: -0.01em;
+    }
+    .card-sub {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+    .grid-agent {
+      display: grid;
+      grid-template-columns: 1.45fr 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+    @media (max-width: 900px) {
+      .grid-agent, .grid-2 { grid-template-columns: 1fr; }
+      .grid-4 { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    /* Buttons & Inputs */
+    .btn {
+      background: var(--orange);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 10px 18px;
+      font-weight: 700;
+      font-size: 13.5px;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    .btn:hover { background: var(--orange-dark); }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-ghost {
+      background: #fff;
+      color: var(--ink);
+      border: 1px solid var(--border);
+      padding: 7px 12px;
+      font-size: 12.5px;
+      font-weight: 600;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+    }
+    .btn-ghost:hover {
+      border-color: var(--orange);
+      color: var(--orange);
+      background: var(--orange-tint);
+    }
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 12px;
+    }
+    .chip {
+      background: var(--orange-tint);
+      color: var(--orange-dark);
+      border: 1px solid #FFD8C2;
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .chip:hover {
+      background: var(--orange-soft);
+      border-color: var(--orange);
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid #D5D7DD;
+      border-radius: var(--radius-sm);
+      font-size: 13.5px;
+      font-family: inherit;
+      color: var(--ink);
+      background: #fff;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--orange);
+      box-shadow: 0 0 0 3px rgba(255, 82, 0, 0.12);
+    }
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    /* Chat */
+    .chat-box {
+      height: 390px;
+      overflow-y: auto;
+      background: #FAFAFC;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .msg {
+      max-width: 86%;
+      padding: 10px 13px;
+      border-radius: 12px;
+      font-size: 13.5px;
+      line-height: 1.45;
+      word-wrap: break-word;
+    }
+    .msg.user {
+      align-self: flex-end;
+      background: var(--orange);
+      color: #fff;
+      border-bottom-right-radius: 4px;
+    }
+    .msg.ai {
+      align-self: flex-start;
+      background: #fff;
+      color: var(--ink);
+      border: 1px solid var(--border);
+      border-bottom-left-radius: 4px;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
+    }
+    .msg-meta {
+      font-size: 11px;
+      margin-top: 6px;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+    .tag {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      background: var(--orange-soft);
+      color: var(--orange-dark);
+    }
+    .tag.green { background: var(--green-soft); color: var(--green); }
+    .tag.red { background: var(--red-soft); color: var(--red); }
+    .chat-form {
+      display: flex;
+      gap: 8px;
+    }
+    .session-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .session-id {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      background: #F1F2F6;
+      padding: 4px 8px;
+      border-radius: 6px;
+      color: var(--muted);
+    }
+
+    /* Trace panel */
+    .trace-list {
+      max-height: 495px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .trace-step {
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--orange);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      background: #FCFDFE;
+      font-size: 12.5px;
+    }
+    .trace-step .action {
+      font-weight: 800;
+      color: var(--orange-dark);
+      margin-bottom: 4px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    .trace-step .obs {
+      margin-top: 6px;
+      background: #F4F5F8;
+      padding: 7px 9px;
+      border-radius: 6px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11.5px;
+      white-space: pre-wrap;
+      word-break: break-word;
+      max-height: 150px;
+      overflow-y: auto;
+    }
+
+    /* Form grid */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    /* Result displays */
+    .result-box {
+      border-radius: var(--radius);
+      padding: 18px;
+      border: 1px solid var(--border);
+      background: #FAFAFC;
+    }
+    .big-num {
+      font-size: 36px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+    }
+    .gauge-wrap {
+      margin: 14px 0 8px;
+      position: relative;
+      height: 16px;
+      border-radius: 999px;
+      background: #E9E9EB;
+      overflow: visible;
+    }
+    .gauge-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--green);
+      transition: width 0.35s ease, background 0.25s ease;
+    }
+    .gauge-marker {
+      position: absolute;
+      top: -5px;
+      bottom: -5px;
+      width: 3px;
+      background: var(--ink);
+      border-radius: 2px;
+    }
+    .kpi {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+    .kpi-label {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .kpi-val {
+      font-size: 26px;
+      font-weight: 800;
+      color: var(--ink);
+      margin-top: 4px;
+      letter-spacing: -0.02em;
+    }
+    .kpi-sub {
+      font-size: 11.5px;
+      color: var(--orange-dark);
+      font-weight: 600;
+      margin-top: 3px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    th, td {
+      text-align: left;
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    th {
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--muted);
+      background: #FAFAFC;
+    }
+    .policy-item {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 9px 12px;
+      margin-bottom: 8px;
+      background: #fff;
+    }
+    .policy-item strong { color: var(--orange-dark); }
+    .notice {
+      margin-top: 12px;
+      background: var(--orange-tint);
+      border: 1px solid #FFD8C2;
+      color: var(--ink);
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 12.5px;
+    }
+    .footer-note {
+      text-align: center;
+      color: var(--subtle);
+      font-size: 12px;
+      margin-top: 26px;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <img src="/static/swiggy-logo.png" alt="Swiggy" />
+        <div class="brand-divider"></div>
+        <span class="brand-sub">Care Copilot</span>
+      </div>
+      <div class="topbar-right">
+        <span class="pill" id="health-pill"><span class="dot" id="health-dot"></span><span id="health-text">Checking API…</span></span>
+        <a class="pill" href="/docs" target="_blank">Swagger Docs ↗</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero-strip">
+      <div>
+        <h1>Proactive Refund Risk, Ticket Triage &amp; Policy-Grounded Care Agent</h1>
+        <p>Unified Python capstone system (Parts A–F) running 100% locally on synthetic data with deterministic mock LLM &amp; 384-dim semantic recall.</p>
+      </div>
+      <span class="hero-badge">Local CPU · Model v2 (XGBoost)</span>
+    </section>
+
+    <nav class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="agent">Care Agent</button>
+      <button class="tab-btn" data-tab="risk">Refund Risk Predictor</button>
+      <button class="tab-btn" data-tab="triage">Ticket Triage</button>
+      <button class="tab-btn" data-tab="overview">System &amp; Metrics</button>
+    </nav>
+
+    <!-- TAB 1: CARE AGENT -->
+    <section class="panel active" id="tab-agent">
+      <div class="grid-agent">
+        <div class="card">
+          <div class="session-bar">
+            <div>
+              <h2>Care Assistant Chat</h2>
+              <div class="card-sub" style="margin-bottom:0">Perceive → Reason → Act → Observe with 150-token memory guard</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span class="session-id" id="session-label">session</span>
+              <button class="btn-ghost" type="button" id="reset-session-btn">New Session</button>
+            </div>
+          </div>
+
+          <div class="chip-row">
+            <button class="chip" data-msg="Hi, I am Aarav from Pune.">Intro (Aarav)</button>
+            <button class="chip" data-msg="ORD000266 was delivered so late, what do I get?">ORD000266 (104m → ₹100)</button>
+            <button class="chip" data-msg="Will I get any compensation for it?">Follow-up (memory)</button>
+            <button class="chip" data-msg="ORD000009 reached after a long wait">ORD000009 (30m → ₹50)</button>
+            <button class="chip" data-msg="ORD000001 was a bit late">ORD000001 (29m → ₹0)</button>
+            <button class="chip" data-msg="How long does a card refund take?">Card refund (P02)</button>
+            <button class="chip" data-msg="Remind me which order I complained about and what is my name?">Key facts recall</button>
+            <button class="chip" data-msg="ORD999999 never reached me">Unknown ID test</button>
+            <button class="chip" data-msg="Where is ORD00026?">Malformed ID test</button>
+          </div>
+
+          <div class="chat-box" id="chat-box">
+            <div class="msg ai">
+              Welcome to <strong>Swiggy Care Copilot</strong>! Ask about a delayed order (e.g. <code>ORD000266</code>), a care policy (e.g. card refund timelines), or click any preset chip above to watch the agent's tools and memory in action.
+            </div>
+          </div>
+
+          <form class="chat-form" id="chat-form">
+            <input type="text" id="chat-input" placeholder="Ask about an order ID (ORD000266) or a care policy…" autocomplete="off" />
+            <button class="btn" type="submit" id="chat-send">Send</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2>Agent Execution Trace</h2>
+          <div class="card-sub">Live <code>thought</code>, <code>action</code>, and <code>observation</code> log from the latest turn</div>
+          <div class="trace-list" id="trace-list">
+            <div style="color:var(--subtle);font-size:13px;padding:12px 0;">Send a message to inspect tool calls, policy citations, and validation guards.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: REFUND RISK PREDICTOR -->
+    <section class="panel" id="tab-risk">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Score Single Order (`POST /predict-risk`)</h2>
+          <div class="card-sub">Powered by tuned XGBoost (<code>models/model_v2.pkl</code>) with cost-optimal threshold <strong>0.20</strong></div>
+
+          <div class="chip-row">
+            <button class="chip" type="button" id="preset-high">Load High-Risk (ORD000266)</button>
+            <button class="chip" type="button" id="preset-low">Load Low-Risk (ORD000002)</button>
+          </div>
+
+          <form id="risk-form">
+            <div class="form-grid">
+              <div><label>Order ID</label><input id="r-order-id" value="ORD000266" /></div>
+              <div><label>Customer ID</label><input id="r-customer-id" value="C0784" /></div>
+              <div><label>Order Date</label><input id="r-order-date" value="2026-04-20" /></div>
+              <div><label>Order Hour (0–23)</label><input id="r-order-hour" type="number" value="20" min="0" max="23" /></div>
+              <div><label>City</label><input id="r-city" value="Bengaluru" /></div>
+              <div><label>City Tier</label><select id="r-city-tier"><option>Metro</option><option>Tier-2</option></select></div>
+              <div><label>Cuisine</label><select id="r-cuisine"><option>North Indian</option><option>South Indian</option><option>Biryani</option><option>Fast Food</option><option>Desserts</option><option>Chinese</option></select></div>
+              <div><label>Membership</label><select id="r-membership"><option>Basic</option><option>Silver</option><option>Gold</option></select></div>
+              <div><label>Payment Mode</label><select id="r-payment"><option>UPI</option><option>Card</option><option>Cash on Delivery</option><option>Wallet</option></select></div>
+              <div><label>Weather</label><select id="r-weather"><option>Rain</option><option>Clear</option></select></div>
+              <div><label>Items Count</label><input id="r-items" type="number" value="4" min="1" /></div>
+              <div><label>Order Value (INR)</label><input id="r-value" type="number" value="380" min="1" /></div>
+              <div><label>Distance (km)</label><input id="r-dist" type="number" step="0.1" value="2.5" min="0.1" /></div>
+              <div><label>Promised ETA (min)</label><input id="r-eta" type="number" value="30" min="1" /></div>
+              <div><label>Actual Delivery (min)</label><input id="r-actual" type="number" value="134" min="1" /></div>
+              <div><label>Restaurant Rating</label><input id="r-rating" type="number" step="0.1" value="3.7" min="1" max="5" /></div>
+              <div><label>Customer Age</label><input id="r-age" type="number" value="34" min="18" max="100" /></div>
+              <div><label>Tenure (days)</label><input id="r-tenure" type="number" value="120" min="0" /></div>
+              <div><label>Orders Last 90d</label><input id="r-orders90" type="number" value="6" min="0" /></div>
+              <div><label>Avg Order Value (INR)</label><input id="r-aov" type="number" value="320" min="1" /></div>
+            </div>
+            <button class="btn" type="submit" style="width:100%">Predict Refund Risk</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2>Risk Assessment</h2>
+          <div class="card-sub">Business cost model: FP = ₹15 (proactive check) · FN = ₹120 (unprevented refund)</div>
+          <div class="result-box" id="risk-result">
+            <div style="color:var(--subtle);">Click <strong>Predict Refund Risk</strong> to score the order.</div>
+          </div>
+          <div class="notice">
+            <strong>Human Oversight Rule (Policy P12):</strong> Orders flagged as high refund risk (<code>probability ≥ 0.20</code>) must be reviewed by a human care executive before any automatic rejection or negative action.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: TICKET TRIAGE -->
+    <section class="panel" id="tab-triage">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Incoming Ticket Classifier (`POST /triage`)</h2>
+          <div class="card-sub">Routes tickets into 6 queues using TF-IDF + Logistic Regression (Macro-F1: <strong>0.9500</strong>)</div>
+
+          <div class="chip-row">
+            <button class="chip triage-preset" data-text="my order has not arrived and it is late">Late delivery</button>
+            <button class="chip triage-preset" data-text="one item is missing from my bag, I ordered raita">Missing item</button>
+            <button class="chip triage-preset" data-text="money got debited from my account but order was not confirmed">Payment failure</button>
+            <button class="chip triage-preset" data-text="where is my refund, it has been 6 days since cancellation">Refund status</button>
+            <button class="chip triage-preset" data-text="the biryani was cold and tasted stale when it arrived">Food quality</button>
+            <button class="chip triage-preset" data-text="the app crashes every time I open the cart">App / account</button>
+          </div>
+
+          <form id="triage-form">
+            <label for="triage-text">Customer Ticket Message</label>
+            <textarea id="triage-text" rows="4" placeholder="Paste or type a support ticket message…"></textarea>
+            <div style="margin-top:12px;">
+              <button class="btn" type="submit" style="width:100%">Classify &amp; Route Ticket</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2>Routing Decision</h2>
+          <div class="card-sub">Predicted care queue and model confidence</div>
+          <div class="result-box" id="triage-result">
+            <div style="color:var(--subtle);">Submit a ticket message to see its assigned queue.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: SYSTEM & METRICS -->
+    <section class="panel" id="tab-overview">
+      <div class="grid-4">
+        <div class="kpi"><div class="kpi-label">Unique Orders (Part A)</div><div class="kpi-val">4,000</div><div class="kpi-sub">10.675% refund rate · 1,048 customers</div></div>
+        <div class="kpi"><div class="kpi-label">Refund Champion (Part B)</div><div class="kpi-val">0.7896</div><div class="kpi-sub">Test ROC AUC · CV 0.7694 (XGBoost)</div></div>
+        <div class="kpi"><div class="kpi-label">Ticket Triage (Part C)</div><div class="kpi-val">0.9500</div><div class="kpi-sub">TF-IDF Macro-F1 · MLP 0.9667</div></div>
+        <div class="kpi"><div class="kpi-label">Policy RAG (Part D)</div><div class="kpi-val">10 / 12</div><div class="kpi-sub">hit@1 · 11/12 hit@3 · 3/3 OOS refused</div></div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h2>Verified Results Summary (Parts A–F)</h2>
+          <div class="card-sub">Exact metrics from the repository Markdown reports</div>
+          <table>
+            <thead><tr><th>Part</th><th>Metric</th><th>Result</th></tr></thead>
+            <tbody>
+              <tr><td>Part A</td><td>Deduplication &amp; cleaning</td><td>4,080 → 4,000 rows, 0 nulls, 410 IQR flags</td></tr>
+              <tr><td>Part B</td><td>K-Means segmentation (K=3)</td><td>Peak silhouette 0.7000 (inertia 465.91)</td></tr>
+              <tr><td>Part B</td><td>Cost-optimal threshold</td><td>0.20 (INR 6,420 test cost; FP=₹15, FN=₹120)</td></tr>
+              <tr><td>Part B</td><td>Fairness (Metro vs Tier-2)</td><td>DP gap 0.0805 · Recall 0.1078 · Prec 0.0970</td></tr>
+              <tr><td>Part C</td><td>TF-IDF / MiniLM MLP</td><td>Macro-F1 0.9500 / 0.9667 (6 queues)</td></tr>
+              <tr><td>Part D</td><td>Cosine sim verification</td><td>Max diff 7.26e-08 vs sklearn</td></tr>
+              <tr><td>Part D</td><td>MIN_SCORE = 0.22</td><td>0/12 wrongly refused · 3/3 OOS refused</td></tr>
+              <tr><td>Part E</td><td>Scenarios &amp; 12-turn session</td><td>8/8 passed · T3/T11/T12 memory verified</td></tr>
+              <tr><td>Part F</td><td>Batch vs Real-time parity</td><td>0.0094 vs 9.14 ms/order · diff 0.00e+00</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <h2>Care Policy Handbook (`P01`–`P12`)</h2>
+          <div class="card-sub">Retrieved verbatim by the Part D RAG store and Part E agent</div>
+          <div style="max-height:365px;overflow-y:auto;">
+            <div class="policy-item"><strong>P01 — Late Delivery Compensation:</strong> ≥30 min late → ₹50 wallet credit; ≥60 min late → ₹100 credit.</div>
+            <div class="policy-item"><strong>P02 — Refund Timelines:</strong> Wallet instant, UPI 2–3 business days, Card 5–7 business days.</div>
+            <div class="policy-item"><strong>P03 — Missing or Wrong Items:</strong> Report within 2 hours; refund item value or replacement delivery.</div>
+            <div class="policy-item"><strong>P04 — Food Quality Complaints:</strong> Report within 1 hour; up to 100% item refund + restaurant flagged.</div>
+            <div class="policy-item"><strong>P05 — Failed Payments:</strong> Auto-reversed within 48 hours if debited without confirmation.</div>
+            <div class="policy-item"><strong>P06 — Cash on Delivery Rules:</strong> Max ₹2,000; higher orders require online payment.</div>
+            <div class="policy-item"><strong>P07 — Order Cancellation:</strong> Free within 60 sec; 50% fee after restaurant accepts; blocked after pickup.</div>
+            <div class="policy-item"><strong>P08 — Promo Codes:</strong> One code per order; not combinable with wallet cashback.</div>
+            <div class="policy-item"><strong>P09 — Account &amp; Mobile Changes:</strong> Verify OTP on existing number; locked accounts require ID verification.</div>
+            <div class="policy-item"><strong>P10 — App Problems:</strong> Update app &amp; clear cache; care logs a technical ticket if issue persists.</div>
+            <div class="policy-item"><strong>P11 — Gold Membership:</strong> Free delivery above ₹199 + priority support (≥12 orders in 90 days).</div>
+            <div class="policy-item"><strong>P12 — Escalation &amp; Oversight:</strong> Unresolved 48h tickets escalate; high-risk orders get human review.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="footer-note">
+      Swiggy Care Copilot · Synthetic data only (<code>SEED = 2604</code>) · Runs 100% locally on CPU with no external APIs or paid services.
+    </div>
+  </main>
+
+  <script>
+    // Tabs
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll(".panel").forEach((p) => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+      });
+    });
+
+    // Health check
+    async function checkHealth() {
+      const dot = document.getElementById("health-dot");
+      const txt = document.getElementById("health-text");
+      try {
+        const res = await fetch("/health");
+        const data = await res.json();
+        dot.classList.remove("err");
+        txt.textContent = `API Online · ${data.model_version} · thr ${data.risk_threshold}`;
+      } catch {
+        dot.classList.add("err");
+        txt.textContent = "API Offline";
+      }
+    }
+    checkHealth();
+
+    // Agent chat
+    let sessionId = "web-" + Math.random().toString(36).slice(2, 8);
+    const sessionLabel = document.getElementById("session-label");
+    const chatBox = document.getElementById("chat-box");
+    const traceList = document.getElementById("trace-list");
+    const chatInput = document.getElementById("chat-input");
+    sessionLabel.textContent = sessionId;
+
+    document.getElementById("reset-session-btn").addEventListener("click", () => {
+      sessionId = "web-" + Math.random().toString(36).slice(2, 8);
+      sessionLabel.textContent = sessionId;
+      chatBox.innerHTML = `<div class="msg ai">Started fresh session <code>${sessionId}</code>.</div>`;
+      traceList.innerHTML = `<div style="color:var(--subtle);font-size:13px;padding:12px 0;">Send a message to inspect tool calls and memory recall.</div>`;
+    });
+
+    function appendMsg(role, text, tools = [], latencyMs = null) {
+      const div = document.createElement("div");
+      div.className = "msg " + role;
+      div.textContent = text;
+      if (role === "ai" && (tools.length || latencyMs !== null)) {
+        const meta = document.createElement("div");
+        meta.className = "msg-meta";
+        if (tools.length) {
+          tools.forEach((t) => {
+            const span = document.createElement("span");
+            span.className = "tag";
+            span.textContent = t;
+            meta.appendChild(span);
+          });
+        } else {
+          const span = document.createElement("span");
+          span.className = "tag green";
+          span.textContent = "0 tools";
+          meta.appendChild(span);
+        }
+        if (latencyMs !== null) {
+          const ms = document.createElement("span");
+          ms.textContent = `${latencyMs.toFixed(0)} ms`;
+          meta.appendChild(ms);
+        }
+        div.appendChild(meta);
+      }
+      chatBox.appendChild(div);
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    function renderTrace(trace) {
+      if (!trace || !trace.length) {
+        traceList.innerHTML = `<div style="color:var(--subtle);">No trace recorded.</div>`;
+        return;
+      }
+      traceList.innerHTML = "";
+      trace.forEach((step, idx) => {
+        const card = document.createElement("div");
+        card.className = "trace-step";
+        const obsStr = typeof step.observation === "string"
+          ? step.observation
+          : JSON.stringify(step.observation, null, 2);
+        card.innerHTML = `
+          <div class="action">Step ${idx + 1}: ${step.action}</div>
+          <div><strong>Thought:</strong> ${step.thought}</div>
+          <div class="obs">${obsStr}</div>
+        `;
+        traceList.appendChild(card);
+      });
+    }
+
+    async function sendChat(message) {
+      const trimmed = message.trim();
+      if (!trimmed) return;
+      appendMsg("user", trimmed);
+      chatInput.value = "";
+      const btn = document.getElementById("chat-send");
+      btn.disabled = true;
+      const t0 = performance.now();
+      try {
+        const res = await fetch("/ask", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ message: trimmed, session_id: sessionId }),
+        });
+        const data = await res.json();
+        const ms = performance.now() - t0;
+        if (!res.ok) {
+          appendMsg("ai", data.detail || "Request rejected by API.", [], ms);
+        } else {
+          appendMsg("ai", data.answer, data.tools_called || [], ms);
+          renderTrace(data.trace || []);
+        }
+      } catch (err) {
+        appendMsg("ai", "Could not reach local API server.");
+      } finally {
+        btn.disabled = false;
+        chatInput.focus();
+      }
+    }
+
+    document.getElementById("chat-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      sendChat(chatInput.value);
+    });
+    document.querySelectorAll(".chip[data-msg]").forEach((c) => {
+      c.addEventListener("click", () => sendChat(c.dataset.msg));
+    });
+
+    // Risk predictor presets & submit
+    function setOrderPreset(kind) {
+      if (kind === "high") {
+        document.getElementById("r-order-id").value = "ORD000266";
+        document.getElementById("r-customer-id").value = "C0784";
+        document.getElementById("r-eta").value = 30;
+        document.getElementById("r-actual").value = 134;
+        document.getElementById("r-weather").value = "Rain";
+        document.getElementById("r-rating").value = 3.7;
+        document.getElementById("r-items").value = 4;
+      } else {
+        document.getElementById("r-order-id").value = "ORD000002";
+        document.getElementById("r-customer-id").value = "C0012";
+        document.getElementById("r-eta").value = 29;
+        document.getElementById("r-actual").value = 37;
+        document.getElementById("r-weather").value = "Clear";
+        document.getElementById("r-rating").value = 4.4;
+        document.getElementById("r-items").value = 2;
+      }
+    }
+    document.getElementById("preset-high").addEventListener("click", () => setOrderPreset("high"));
+    document.getElementById("preset-low").addEventListener("click", () => setOrderPreset("low"));
+
+    document.getElementById("risk-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const val = Number(document.getElementById("r-value").value);
+      const payload = {
+        order_id: document.getElementById("r-order-id").value.trim(),
+        customer_id: document.getElementById("r-customer-id").value.trim(),
+        order_date: document.getElementById("r-order-date").value.trim(),
+        order_hour: Number(document.getElementById("r-order-hour").value),
+        city: document.getElementById("r-city").value.trim(),
+        city_tier: document.getElementById("r-city-tier").value,
+        cuisine_category: document.getElementById("r-cuisine").value,
+        membership_level: document.getElementById("r-membership").value,
+        payment_mode: document.getElementById("r-payment").value,
+        weather: document.getElementById("r-weather").value,
+        items_count: Number(document.getElementById("r-items").value),
+        order_value_inr: val,
+        delivery_distance_km: Number(document.getElementById("r-dist").value),
+        promised_eta_min: Number(document.getElementById("r-eta").value),
+        actual_delivery_min: Number(document.getElementById("r-actual").value),
+        restaurant_rating: Number(document.getElementById("r-rating").value),
+        customer_age: Number(document.getElementById("r-age").value),
+        customer_tenure_days: Number(document.getElementById("r-tenure").value),
+        orders_last_90d: Number(document.getElementById("r-orders90").value),
+        avg_order_value_inr: Number(document.getElementById("r-aov").value),
+        is_high_value_order: val > 705,
+      };
+      const out = document.getElementById("risk-result");
+      const t0 = performance.now();
+      const res = await fetch("/predict-risk", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+      const ms = performance.now() - t0;
+      if (!res.ok) {
+        out.innerHTML = `<span class="tag red">Validation Error (${res.status})</span><pre style="margin-top:8px;font-size:12px;white-space:pre-wrap;">${JSON.stringify(data.detail, null, 2)}</pre>`;
+        return;
+      }
+      const pct = Math.min(100, Math.max(0, data.risk_probability * 100));
+      const thrPct = data.threshold * 100;
+      const high = data.is_high_risk;
+      out.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span class="tag ${high ? "red" : "green"}">${high ? "HIGH REFUND RISK" : "LOW REFUND RISK"}</span>
+          <span style="font-size:12px;color:var(--muted);">${ms.toFixed(1)} ms</span>
+        </div>
+        <div class="big-num" style="margin-top:10px;color:${high ? "var(--red)" : "var(--green)"};">${pct.toFixed(2)}%</div>
+        <div style="font-size:12.5px;color:var(--muted);">Order <strong>${data.order_id}</strong> · probability ${data.risk_probability} (threshold ${data.threshold})</div>
+        <div class="gauge-wrap">
+          <div class="gauge-fill" style="width:${pct}%;background:${high ? "var(--red)" : "var(--green)"};"></div>
+          <div class="gauge-marker" style="left:${thrPct}%;" title="RISK_THRESHOLD = ${data.threshold}"></div>
+        </div>
+        <div style="font-size:11.5px;color:var(--muted);">Black marker = cost-optimal threshold (<strong>${thrPct.toFixed(0)}%</strong>)</div>
+      `;
+    });
+
+    // Ticket Triage
+    document.querySelectorAll(".triage-preset").forEach((c) => {
+      c.addEventListener("click", () => {
+        document.getElementById("triage-text").value = c.dataset.text;
+        document.getElementById("triage-form").dispatchEvent(new Event("submit"));
+      });
+    });
+
+    document.getElementById("triage-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const text = document.getElementById("triage-text").value;
+      const out = document.getElementById("triage-result");
+      const t0 = performance.now();
+      const res = await fetch("/triage", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text }),
+      });
+      const data = await res.json();
+      const ms = performance.now() - t0;
+      if (!res.ok) {
+        out.innerHTML = `<span class="tag red">Validation Error (${res.status})</span><pre style="margin-top:8px;font-size:12px;white-space:pre-wrap;">${JSON.stringify(data.detail, null, 2)}</pre>`;
+        return;
+      }
+      const confPct = (data.confidence * 100).toFixed(2);
+      out.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span class="tag">ROUTED QUEUE</span>
+          <span style="font-size:12px;color:var(--muted);">${ms.toFixed(1)} ms</span>
+        </div>
+        <div class="big-num" style="margin-top:10px;font-size:28px;color:var(--orange-dark);">${data.category}</div>
+        <div style="font-size:13px;color:var(--muted);margin-top:4px;">Model confidence: <strong>${confPct}%</strong></div>
+        <div class="gauge-wrap" style="margin-top:12px;">
+          <div class="gauge-fill" style="width:${confPct}%;background:var(--orange);"></div>
+        </div>
+      `;
+    });
+  </script>
+</body>
+</html>

@@ -1,6 +1,9 @@
 """Part F: Local FastAPI service exposing Swiggy Care Copilot endpoints."""
 
+from pathlib import Path
 from fastapi import FastAPI, HTTPException
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from src.agent import run_agent
@@ -8,14 +11,25 @@ from src.memory import Memory
 from src.predict import RISK_THRESHOLD, predict_one
 from src.text import classify_ticket
 
+STATIC_DIR = Path(__file__).resolve().parent / "static"
+
 app = FastAPI(
     title="Swiggy Care Copilot API",
     description="Local REST API for refund-risk scoring, ticket triage, and grounded policy care assistance.",
     version="1.0.0",
 )
 
+if STATIC_DIR.exists():
+    app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
+
 # In-memory session store mapping session_id -> Memory
 SESSIONS: dict[str, Memory] = {}
+
+
+@app.get("/", include_in_schema=False)
+def root() -> FileResponse:
+    """Serve the local Swiggy Care Copilot web UI."""
+    return FileResponse(STATIC_DIR / "index.html")
 
 
 class OrderRiskRequest(BaseModel):
